@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Cerita — Jurnal & Ruang Berbagi Kisah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Lora (Editorial Serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Lora"', 'serif'],
+                    },
+                    colors: {
+                        paper: '#FAF9F6',      // Latar belakang utama hangat (Alabaster/Warm Off-white)
+                        surface: '#FFFFFF',    // Latar kartu bersih
+                        subtle: '#F3F1EC',     // Latar sekunder lembut
+                        borderline: '#E5E2DC', // Garis tepi halus
+                        ink: '#1C1917',        // Teks utama (Stone 900)
+                        muted: '#57534E',      // Teks sekunder (Stone 600)
+                        brand: '#2C4C3B',      // Deep Forest Green (Elegan, tenang, profesional)
+                        brandhover: '#1E3529',
+                        terracotta: '#B45309'  // Aksen hangat
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar Minimalis */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6D3CD; 
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A8A29E; 
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink font-sans min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-brand selection:text-white">
+
+    <!-- ==================== MODAL NOTIFIKASI / KONFIRMASI KUSTOM ==================== -->
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/40 backdrop-blur-xs p-4">
+        <div class="bg-surface border border-borderline rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modalIcon" class="w-9 h-9 rounded-full flex items-center justify-center bg-subtle text-brand text-base">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <h3 id="modalTitle" class="text-base font-bold text-ink">Pemberitahuan</h3>
+            </div>
+            <p id="modalMessage" class="text-muted text-sm mb-6 leading-relaxed">Pesan notifikasi.</p>
+            <div id="modalActions" class="flex justify-end gap-2.5">
+                <button id="modalCancelBtn" class="hidden px-4 py-2 rounded-xl bg-subtle hover:bg-stone-200 text-ink text-xs sm:text-sm font-medium transition">Batal</button>
+                <button id="modalConfirmBtn" class="px-5 py-2 rounded-xl bg-brand hover:bg-brandhover text-white text-xs sm:text-sm font-medium transition">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT CHAT ==================== -->
+    <div id="editChatModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/40 backdrop-blur-xs p-4">
+        <div class="bg-surface border border-borderline rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
+            <h3 class="text-base font-bold text-ink mb-3 flex items-center gap-2">
+                <i class="fa-regular fa-pen-to-square text-brand"></i> Edit Pesan
+            </h3>
+            <textarea id="editChatInput" rows="3" class="w-full bg-paper border border-borderline rounded-xl p-3.5 text-sm text-ink focus:outline-none focus:border-brand resize-none mb-4" placeholder="Tulis ulang pesanmu..."></textarea>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-subtle hover:bg-stone-200 text-ink text-xs sm:text-sm font-medium transition">Batal</button>
+                <button onclick="saveEditedChat()" class="px-5 py-2 rounded-xl bg-brand hover:bg-brandhover text-white text-xs sm:text-sm font-medium transition">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HALAMAN LOGIN / DAFTAR ==================== -->
+    <div id="authScreen" class="flex-1 flex items-center justify-center p-4 bg-paper">
+        <div class="bg-surface border border-borderline rounded-3xl max-w-md w-full p-8 sm:p-10 shadow-sm fade-in">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-subtle border border-borderline text-brand text-xl mb-4">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">Ruang Cerita</h1>
+                <p class="text-muted text-sm mt-1.5 leading-relaxed">Ruang tenang untuk menuliskan isi hati, berbagi perspektif, dan berbincang dengan hangat.</p>
+            </div>
+
+            <!-- Tab Switcher: Masuk vs Daftar -->
+            <div class="grid grid-cols-2 bg-subtle p-1 rounded-xl border border-borderline mb-6">
+                <button type="button" id="tabBtnLogin" onclick="switchAuthMode('login')" 
+                    class="py-2 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink shadow-2xs transition">
+                    Masuk (Login)
+                </button>
+                <button type="button" id="tabBtnRegister" onclick="switchAuthMode('register')" 
+                    class="py-2 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition">
+                    Daftar Baru
+                </button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-stone-400 text-sm">
+                            @
+                        </span>
+                        <input type="text" id="authUsername" required minlength="3" maxlength="20"
+                            class="w-full bg-paper border border-borderline rounded-xl pl-9 pr-4 py-3 text-sm text-ink placeholder-stone-400 focus:outline-none focus:border-brand focus:bg-surface transition"
+                            placeholder="Masukkan username">
+                    </div>
+                    <p id="usernameHint" class="text-[11px] text-muted mt-1.5 hidden">Username bersifat eksklusif dan tidak dapat digunakan oleh orang lain.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-ink mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <input type="password" id="authPassword" required minlength="4"
+                            class="w-full bg-paper border border-borderline rounded-xl pl-4 pr-10 py-3 text-sm text-ink placeholder-stone-400 focus:outline-none focus:border-brand focus:bg-surface transition"
+                            placeholder="Masukkan kata sandi">
+                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-400 hover:text-ink transition">
+                            <i id="eyeIcon" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="authError" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs p-3.5 rounded-xl flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                    <span id="authErrorText" class="leading-relaxed">Error message</span>
+                </div>
+
+                <div id="authSuccess" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-3.5 rounded-xl flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-check mt-0.5"></i>
+                    <span id="authSuccessText" class="leading-relaxed">Berhasil!</span>
+                </div>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-brand hover:bg-brandhover text-white font-semibold text-sm transition shadow-xs mt-2">
+                    Masuk ke Akun
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-borderline text-center">
+                <p id="authFooterPrompt" class="text-xs text-muted">
+                    Belum punya akun? <button type="button" onclick="switchAuthMode('register')" class="text-brand font-semibold hover:underline">Daftar di sini</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APLIKASI UTAMA (SETELAH LOGIN) ==================== -->
+    <div id="appScreen" class="hidden flex-1 flex flex-col max-w-5xl w-full mx-auto">
+        
+        <!-- HEADER / NAVBAR -->
+        <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-borderline px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <div>
+                    <h2 class="font-serif font-semibold text-base sm:text-lg text-ink leading-none">Ruang Cerita</h2>
+                    <span class="text-[11px] text-muted flex items-center gap-1.5 mt-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Komunitas Aktif
+                    </span>
+                </div>
+            </div>
+
+            <!-- Navigasi Menu Utama (Desktop) -->
+            <nav class="hidden md:flex items-center bg-subtle p-1 rounded-xl border border-borderline">
+                <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 bg-surface text-ink shadow-xs">
+                    <i class="fa-regular fa-compass"></i> Beranda & Aturan
+                </button>
+                <button onclick="switchTab('cerita')" id="nav-cerita" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Cerita
+                </button>
+                <button onclick="switchTab('ngobrol')" id="nav-ngobrol" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-ink transition flex items-center gap-2">
+                    <i class="fa-regular fa-comments"></i> Ngobrol
+                </button>
+            </nav>
+
+            <!-- Info User & Tombol Musik -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleMusicDrawer()" class="px-3 py-2 rounded-xl bg-surface hover:bg-subtle border border-borderline text-ink text-xs font-medium transition flex items-center gap-2 relative" title="Atur Musik Latar">
+                    <i class="fa-solid fa-headphones text-brand"></i>
+                    <span class="hidden sm:inline">Musik</span>
+                    <span id="musicActiveDot" class="hidden w-2 h-2 bg-terracotta rounded-full"></span>
+                </button>
+                
+                <div class="flex items-center gap-2 bg-surface border border-borderline px-3 py-1.5 rounded-xl">
+                    <div id="userAvatarInitial" class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center text-xs font-bold">U</div>
+                    <span id="displayUsername" class="text-xs font-semibold text-ink max-w-[90px] truncate">User</span>
+                    <button onclick="handleLogout()" class="ml-1 text-stone-400 hover:text-red-600 transition" title="Keluar Akun">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- PANEL PEMUTAR MUSIK LATAR (MINIMALIS - FILE MP3 & WAV) -->
+        <div id="musicPanel" class="bg-surface border-b border-borderline px-4 sm:px-6 py-3 transition-all">
+            <div class="max-w-3xl mx-auto">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-muted shrink-0">
+                        <i class="fa-solid fa-music text-brand"></i>
+                        <span>Musik Latar (.mp3 / .wav):</span>
+                    </div>
+                    <div class="flex-1 flex items-center gap-2">
+                        <input type="file" id="musicFileInput" accept=".mp3,.wav,audio/mpeg,audio/wav" class="hidden" onchange="handleMusicFileSelect(event)">
+                        
+                        <button type="button" onclick="document.getElementById('musicFileInput').click()" 
+                            class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-paper hover:bg-subtle border border-borderline text-ink text-xs font-medium transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-folder-open text-brand"></i>
+                            <span id="musicFileNameLabel" class="truncate max-w-[200px] sm:max-w-[240px]">Pilih File Musik (.mp3 / .wav)</span>
+                        </button>
+
+                        <button type="button" onclick="toggleLoopMusic()" id="loopMusicBtn" 
+                            class="hidden px-3 py-2 rounded-xl bg-brand/10 border border-brand/30 text-brand text-xs font-semibold transition shrink-0" 
+                            title="Putar Berulang (Aktif)">
+                            <i class="fa-solid fa-repeat"></i>
+                        </button>
+
+                        <button type="button" onclick="stopBackgroundMusic()" id="stopMusicBtn" 
+                            class="hidden px-3 py-2 rounded-xl bg-subtle hover:bg-red-50 text-muted hover:text-red-600 border border-borderline text-xs transition shrink-0" 
+                            title="Hentikan & Hapus Musik">
+                            <i class="fa-solid fa-stop"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Area Pemutar Audio -->
+                <div id="musicPlayerContainer" class="hidden mt-3 rounded-xl overflow-hidden border border-borderline bg-paper px-3 py-2">
+                    <audio id="bgAudioPlayer" controls loop class="w-full h-9 focus:outline-none"></audio>
+                </div>
+            </div>
+        </div>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 px-4 sm:px-6 py-6 pb-24 md:pb-10">
+            
+            <!-- ==================== TAB 1: BERANDA & ATURAN (DEFAULT SETELAH LOGIN) ==================== -->
+            <section id="tab-beranda" class="tab-content max-w-3xl mx-auto space-y-6 fade-in">
+                <!-- Banner Selamat Datang Editorial -->
+                <div class="bg-surface border border-borderline rounded-3xl p-6 sm:p-8 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-subtle border border-borderline text-brand text-xs font-semibold">
+                            <i class="fa-regular fa-compass"></i> Panduan & Tata Tertib
+                        </span>
+                        <span class="text-xs text-muted">Selamat datang, <strong id="welcomeUserName" class="text-ink">Teman</strong></span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-3 leading-snug">
+                        Ruang Aman untuk Bercerita & Saling Mendengarkan
+                    </h2>
+                    <p class="text-muted text-sm leading-relaxed mb-6">
+                        Sebelum mulai membagikan kisah atau bergabung dalam obrolan, mohon luangkan waktu sejenak untuk membaca panduan dasar dan aturan komunitas agar suasana tetap nyaman bagi semua orang.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="switchTab('cerita')" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brandhover text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                            <i class="fa-solid fa-pen-nib"></i> Mulai Bertukar Cerita
+                        </button>
+                        <button onclick="switchTab('ngobrol')" class="px-5 py-2.5 rounded-xl bg-subtle hover:bg-stone-200 text-ink border border-borderline text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                            <i class="fa-regular fa-comments"></i> Masuk Ruang Obrolan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Fitur Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-surface border border-borderline rounded-2xl p-5">
+                        <div class="w-9 h-9 rounded-xl bg-subtle text-brand flex items-center justify-center text-sm mb-3">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <h4 class="font-bold text-ink text-sm mb-1">Bertukar Cerita</h4>
+                        <p class="text-xs text-muted leading-relaxed">Tuliskan pengalaman atau keluh kesahmu secara mendalam, lalu baca dan beri dukungan pada kisah orang lain.</p>
+                    </div>
+                    <div class="bg-surface border border-borderline rounded-2xl p-5">
+                        <div class="w-9 h-9 rounded-xl bg-subtle text-brand flex items-center justify-center text-sm mb-3">
+                            <i class="fa-regular fa-comments"></i>
+                        </div>
+                        <h4 class="font-bold text-ink text-sm mb-1">Obrolan Interaktif</h4>
+                        <p class="text-xs text-muted leading-relaxed">Berbincang santai secara langsung dengan dukungan kirim gambar, video, serta fitur edit dan hapus pesan.</p>
+                    </div>
+                    <div class="bg-surface border border-borderline rounded-2xl p-5">
+                        <div class="w-9 h-9 rounded-xl bg-subtle text-brand flex items-center justify-center text-sm mb-3">
+                            <i class="fa-solid fa-headphones"></i>
+                        </div>
+                        <h4 class="font-bold text-ink text-sm mb-1">Musik Pengiring</h4>
+                        <p class="text-xs text-muted leading-relaxed">Sesuaikan suasana membaca dengan memutar file musik favoritmu berformat .mp3 atau .wav langsung dari perangkat.</p>
+                    </div>
+                </div>
+
+                <!-- Aturan Dasar Komunitas -->
+                <div class="bg-surface border border-borderline rounded-2xl p-6 sm:p-7">
+                    <h3 class="font-serif text-lg font-semibold text-ink mb-4 pb-3 border-b border-borderline flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-brand text-base"></i> Peraturan yang Berlaku
+                    </h3>
+                    <div class="space-y-4 text-sm text-muted">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-6 h-6 rounded-full bg-subtle border border-borderline text-ink flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                            <div>
+                                <h5 class="font-semibold text-ink text-sm">Jaga Empati & Kesopanan</h5>
+                                <p class="text-xs leading-relaxed mt-0.5">Setiap cerita lahir dari pengalaman nyata. Dilarang menghakimi, merundung (bullying), atau melontarkan ujaran kebencian kepada sesama pengguna.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-6 h-6 rounded-full bg-subtle border border-borderline text-ink flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                            <div>
+                                <h5 class="font-semibold text-ink text-sm">Lindungi Privasi Pribadi</h5>
+                                <p class="text-xs leading-relaxed mt-0.5">Jangan mencantumkan informasi sensitif seperti alamat rumah lengkap, nomor identitas, nomor telepon pribadi, atau kata sandi di dalam cerita maupun obrolan.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-6 h-6 rounded-full bg-subtle border border-borderline text-ink flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                            <div>
+                                <h5 class="font-semibold text-ink text-sm">Etika Berbagi Media (Gambar & Video)</h5>
+                                <p class="text-xs leading-relaxed mt-0.5">Fitur lampiran media di ruang obrolan hanya diperuntukkan bagi konten yang sopan, aman, dan tidak melanggar norma maupun hukum yang berlaku.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-6 h-6 rounded-full bg-subtle border border-borderline text-ink flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                            <div>
+                                <h5 class="font-semibold text-ink text-sm">Keaslian Identitas Akun</h5>
+                                <p class="text-xs leading-relaxed mt-0.5">Satu username hanya dimiliki oleh satu pengguna. Gunakan fitur edit atau hapus pesan dengan bijak jika terjadi kesalahan penulisan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: CERITA (MENU UTAMA BERTUKAR CERITA) ==================== -->
+            <section id="tab-cerita" class="tab-content hidden max-w-3xl mx-auto space-y-6 fade-in">
+                <!-- Form Tulis Cerita Baru -->
+                <div class="bg-surface border border-borderline rounded-2xl p-5 sm:p-6 shadow-2xs">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center font-bold text-sm" id="storyFormAvatar">U</div>
+                        <div>
+                            <h3 class="text-sm font-bold text-ink">Tuliskan Ceritamu</h3>
+                            <p class="text-xs text-muted">Bagikan kisah, refleksi, atau hal yang sedang kamu pikirkan</p>
+                        </div>
+                    </div>
+                    <form onsubmit="postStory(event)" class="space-y-3.5">
+                        <input type="text" id="storyTitle" required maxlength="80"
+                            class="w-full bg-paper border border-borderline rounded-xl px-4 py-2.5 text-sm font-semibold text-ink placeholder-stone-400 focus:outline-none focus:border-brand focus:bg-surface transition"
+                            placeholder="Judul cerita...">
+                        
+                        <textarea id="storyBody" required rows="4" maxlength="2000"
+                            class="w-full bg-paper border border-borderline rounded-xl p-4 text-sm text-ink placeholder-stone-400 focus:outline-none focus:border-brand focus:bg-surface resize-none leading-relaxed transition"
+                            placeholder="Ceritakan selengkapnya di sini..."></textarea>
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-muted">Suasana:</span>
+                                <select id="storyMood" class="bg-paper border border-borderline rounded-xl px-3 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-brand">
+                                    <option value="Reflektif / Tenang">Reflektif / Tenang</option>
+                                    <option value="Sedih / Rindu">Sedih / Rindu</option>
+                                    <option value="Lelah / Butuh Ruang">Lelah / Butuh Ruang</option>
+                                    <option value="Bersyukur / Bahagia">Bersyukur / Bahagia</option>
+                                    <option value="Mencari Perspektif">Mencari Perspektif</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brandhover text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane text-xs"></i> Terbitkan Cerita
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Daftar Cerita dari Pengguna -->
+                <div class="flex items-center justify-between pt-2">
+                    <h3 class="font-serif text-lg font-semibold text-ink">Kumpulan Cerita Komunitas</h3>
+                    <span id="storyCountBadge" class="text-xs bg-surface border border-borderline px-3 py-1 rounded-full text-muted font-medium">0 Cerita</span>
+                </div>
+
+                <div id="storiesFeed" class="space-y-4">
+                    <!-- Kartu cerita akan dirender di sini -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: NGOBROL (CHAT ROOM + GAMBAR/VIDEO + EDIT/HAPUS) ==================== -->
+            <section id="tab-ngobrol" class="tab-content hidden max-w-3xl mx-auto h-[calc(100vh-215px)] md:h-[calc(100vh-175px)] flex flex-col bg-surface border border-borderline rounded-2xl overflow-hidden shadow-2xs fade-in">
+                <!-- Header Ruang Obrolan -->
+                <div class="px-5 py-3.5 bg-subtle/60 border-b border-borderline flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-surface border border-borderline text-brand flex items-center justify-center text-base">
+                            <i class="fa-regular fa-comments"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-ink">Ruang Obrolan Bersama</h3>
+                            <p class="text-xs text-muted">Saling menyapa, kirim gambar atau video dengan sopan</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Pesan Chat -->
+                <div id="chatMessagesContainer" class="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 bg-paper/50">
+                    <!-- Pesan chat akan muncul di sini -->
+                </div>
+
+                <!-- Preview Media Sebelum Dikirim -->
+                <div id="mediaPreviewBar" class="hidden px-4 py-2.5 bg-subtle border-t border-borderline flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div id="mediaPreviewThumb" class="w-11 h-11 rounded-lg overflow-hidden bg-stone-200 flex items-center justify-center border border-borderline"></div>
+                        <div>
+                            <p id="mediaPreviewName" class="text-xs font-semibold text-ink truncate max-w-[200px]">file.jpg</p>
+                            <p class="text-[11px] text-brand">Media siap dilampirkan</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="clearMediaAttachment()" class="p-2 text-muted hover:text-red-600 transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Form Kirim Pesan -->
+                <form onsubmit="sendChatMessage(event)" class="p-3 bg-surface border-t border-borderline flex items-center gap-2">
+                    <input type="file" id="chatMediaInput" accept="image/*,video/*" class="hidden" onchange="handleMediaSelect(event)">
+                    
+                    <button type="button" onclick="document.getElementById('chatMediaInput').click()" 
+                        class="p-3 rounded-xl bg-paper hover:bg-subtle border border-borderline text-muted hover:text-brand transition shrink-0" 
+                        title="Lampirkan Gambar atau Video">
+                        <i class="fa-regular fa-image"></i>
+                    </button>
+
+                    <input type="text" id="chatInput" 
+                        class="flex-1 bg-paper border border-borderline rounded-xl px-4 py-2.5 text-sm text-ink placeholder-stone-400 focus:outline-none focus:border-brand focus:bg-surface transition"
+                        placeholder="Tulis pesan obrolan...">
+
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brandhover text-white font-semibold text-xs sm:text-sm transition shrink-0 flex items-center gap-2">
+                        <span class="hidden sm:inline">Kirim</span>
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        <!-- NAVIGASI BAWAH (KHUSUS MOBILE) -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-borderline flex justify-around py-2 px-2">
+            <button onclick="switchTab('beranda')" id="mob-nav-beranda" class="mob-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-brand font-semibold text-[11px]">
+                <i class="fa-regular fa-compass text-base"></i>
+                <span>Beranda</span>
+            </button>
+            <button onclick="switchTab('cerita')" id="mob-nav-cerita" class="mob-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-muted text-[11px]">
+                <i class="fa-solid fa-book-open text-base"></i>
+                <span>Cerita</span>
+            </button>
+            <button onclick="switchTab('ngobrol')" id="mob-nav-ngobrol" class="mob-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-muted text-[11px]">
+                <i class="fa-regular fa-comments text-base"></i>
+                <span>Ngobrol</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ==================== SCRIPT FIREBASE & LOGIKA APLIKASI ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ruang-cerita-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app, auth, db;
+        let firebaseUser = null;
+        let currentUser = null;
+        let useCloud = false;
+        let authMode = 'login'; // 'login' atau 'register'
+
+        // Kunci Penyimpanan Permanen di Browser (localStorage)
+        const STORAGE_KEYS = {
+            USERS: 'ruang_cerita_users_v1',
+            SESSION: 'ruang_cerita_active_session_v1',
+            STORIES: 'ruang_cerita_stories_v1',
+            CHATS: 'ruang_cerita_chats_v1'
+        };
+
+        // Memuat data tersimpan dari localStorage agar selalu terbaca saat dibuka kembali
+        function loadSavedUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveUsersToStorage(usersObj) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersObj));
+            } catch (e) {
+                console.warn("Gagal menyimpan user ke localStorage:", e);
+            }
+        }
+
+        let localUsers = loadSavedUsers();
+        let localStories = JSON.parse(localStorage.getItem(STORAGE_KEYS.STORIES) || '[]');
+        let localChats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS) || '[]');
+
+        // State Media & Edit Chat
+        let pendingMedia = null;
+        let editingChatId = null;
+
+        // ==================== INISIALISASI BACKEND & CEK SESI ====================
+        async function initApp() {
+            if (firebaseConfig) {
+                try {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        firebaseUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        firebaseUser = cred.user;
+                    }
+                    useCloud = true;
+                } catch (err) {
+                    console.warn("Beralih ke penyimpanan lokal permanen:", err);
+                    useCloud = false;
+                }
+            }
+
+            // Cek apakah pengguna masih memiliki sesi login sebelumnya
+            try {
+                const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION));
+                if (savedSession && savedSession.usernameKey) {
+                    enterApp(savedSession);
+                }
+            } catch (e) {
+                localStorage.removeItem(STORAGE_KEYS.SESSION);
+            }
+        }
+
+        initApp();
+
+        // ==================== SISTEM MODAL KUSTOM ====================
+        function showModal(title, message, isConfirm = false, onConfirm = null) {
+            const modal = document.getElementById('customModal');
+            const titleEl = document.getElementById('modalTitle');
+            const msgEl = document.getElementById('modalMessage');
+            const cancelBtn = document.getElementById('modalCancelBtn');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            const iconEl = document.getElementById('modalIcon');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            if (isConfirm) {
+                iconEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-600"></i>';
+                cancelBtn.classList.remove('hidden');
+                confirmBtn.textContent = 'Ya, Lanjutkan';
+                confirmBtn.className = 'px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-medium transition';
+                
+                cancelBtn.onclick = closeModal;
+                confirmBtn.onclick = async () => {
+                    closeModal();
+                    if (typeof onConfirm === 'function') {
+                        await onConfirm();
+                    }
+                };
+            } else {
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-info text-brand"></i>';
+                cancelBtn.classList.add('hidden');
+                confirmBtn.textContent = 'Mengerti';
+                confirmBtn.className = 'px-5 py-2 rounded-xl bg-brand hover:bg-brandhover text-white text-xs sm:text-sm font-medium transition';
+                
+                confirmBtn.onclick = closeModal;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // ==================== SISTEM LOGIN & DAFTAR AKUN PERMANEN ====================
+        window.switchAuthMode = function(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tabBtnLogin');
+            const tabRegister = document.getElementById('tabBtnRegister');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const hint = document.getElementById('usernameHint');
+            const footerPrompt = document.getElementById('authFooterPrompt');
+            const errorBox = document.getElementById('authError');
+            const successBox = document.getElementById('authSuccess');
+
+            errorBox.classList.add('hidden');
+            successBox.classList.add('hidden');
+
+            if (mode === 'login') {
+                tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink shadow-2xs transition';
+                tabRegister.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition';
+                submitBtn.textContent = 'Masuk ke Akun';
+                hint.classList.add('hidden');
+                footerPrompt.innerHTML = 'Belum punya akun? <button type="button" onclick="switchAuthMode(\'register\')" class="text-brand font-semibold hover:underline">Daftar di sini</button>';
+            } else {
+                tabRegister.className = 'py-2 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink shadow-2xs transition';
+                tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink transition';
+                submitBtn.textContent = 'Daftar & Masuk';
+                hint.classList.remove('hidden');
+                footerPrompt.innerHTML = 'Sudah memiliki akun? <button type="button" onclick="switchAuthMode(\'login\')" class="text-brand font-semibold hover:underline">Masuk di sini</button>';
+            }
+        };
+
+        window.togglePassword = function() {
+            const pwd = document.getElementById('authPassword');
+            const icon = document.getElementById('eyeIcon');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwd.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        };
+
+        window.handleAuth = async function(e) {
+            e.preventDefault();
+            const rawUsername = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const errorBox = document.getElementById('authError');
+            const errorText = document.getElementById('authErrorText');
+            const successBox = document.getElementById('authSuccess');
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            const usernameKey = rawUsername.toLowerCase().replace(/[^a-z0-9_]/g, '');
+            if (usernameKey.length < 3) {
+                errorText.textContent = "Username minimal 3 karakter (hanya huruf, angka, atau garis bawah).";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            successBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> ${authMode === 'login' ? 'Memverifikasi...' : 'Mendaftarkan Akun...'}`;
+
+            // Muat ulang data lokal terbaru
+            localUsers = loadSavedUsers();
+
+            try {
+                let cloudUserRecord = null;
+                let cloudAvailable = false;
+
+                // Cek di Cloud Firestore jika tersedia
+                if (useCloud && firebaseUser) {
+                    try {
+                        const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', usernameKey);
+                        const userSnap = await getDoc(userDocRef);
+                        cloudAvailable = true;
+                        if (userSnap.exists()) {
+                            cloudUserRecord = userSnap.data();
+                        }
+                    } catch (cloudErr) {
+                        console.warn("Firestore tidak merespons, menggunakan penyimpanan lokal:", cloudErr);
+                        cloudAvailable = false;
+                    }
+                }
+
+                // Gabungkan pengecekan dengan penyimpanan lokal agar tidak pernah gagal
+                const existingAccount = cloudUserRecord || localUsers[usernameKey];
+
+                if (authMode === 'register') {
+                    // MODE DAFTAR AKUN BARU
+                    if (existingAccount) {
+                        errorText.textContent = `Username "${rawUsername}" sudah terdaftar dan digunakan orang lain. Silakan pilih username lain atau pindah ke tab Masuk (Login).`;
+                        errorBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    const newAccountData = {
+                        displayName: rawUsername,
+                        usernameKey: usernameKey,
+                        password: password,
+                        createdAt: Date.now()
+                    };
+
+                    // Simpan ke penyimpanan lokal (permanen di perangkat)
+                    localUsers[usernameKey] = newAccountData;
+                    saveUsersToStorage(localUsers);
+
+                    // Simpan juga ke Cloud jika tersedia
+                    if (cloudAvailable) {
+                        try {
+                            const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', usernameKey);
+                            await setDoc(userDocRef, newAccountData);
+                        } catch (e) {
+                            console.warn("Gagal sinkronisasi akun baru ke cloud:", e);
+                        }
+                    }
+
+                    enterApp({ username: rawUsername, usernameKey });
+
+                } else {
+                    // MODE MASUK (LOGIN)
+                    if (!existingAccount) {
+                        errorText.textContent = `Akun dengan username "${rawUsername}" belum terdaftar. Silakan daftar terlebih dahulu di tab "Daftar Baru".`;
+                        errorBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    if (existingAccount.password !== password) {
+                        errorText.textContent = "Kata sandi yang kamu masukkan salah. Silakan periksa kembali.";
+                        errorBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    // Pastikan tersinkron ke lokal agar selalu terbaca ke depannya
+                    localUsers[usernameKey] = existingAccount;
+                    saveUsersToStorage(localUsers);
+
+                    enterApp({ username: existingAccount.displayName || rawUsername, usernameKey });
+                }
+            } catch (err) {
+                console.error("Auth error:", err);
+                errorText.textContent = "Terjadi kesalahan saat memproses akun. Silakan coba lagi.";
+                errorBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = authMode === 'login' ? 'Masuk ke Akun' : 'Daftar & Masuk';
+            }
+        };
+
+        function enterApp(userObj) {
+            currentUser = userObj;
+            // Simpan sesi aktif agar saat refresh tetap masuk
+            try {
+                localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(userObj));
+            } catch (e) {}
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+
+            // Set profil di UI
+            document.getElementById('displayUsername').textContent = currentUser.username;
+            document.getElementById('welcomeUserName').textContent = '@' + currentUser.username;
+            const initial = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('userAvatarInitial').textContent = initial;
+            document.getElementById('storyFormAvatar').textContent = initial;
+
+            // Arahkan langsung ke menu Beranda & Aturan setelah login
+            switchTab('beranda');
+
+            // Mulai sinkronisasi data
+            subscribeToData();
+        }
+
+        window.handleLogout = function() {
+            showModal('Keluar Akun', 'Apakah kamu yakin ingin keluar dari sesi saat ini? Akunmu tetap tersimpan dan bisa digunakan masuk kembali kapan saja.', true, () => {
+                currentUser = null;
+                localStorage.removeItem(STORAGE_KEYS.SESSION);
+                stopBackgroundMusic();
+                document.getElementById('appScreen').classList.add('hidden');
+                document.getElementById('authScreen').classList.remove('hidden');
+                document.getElementById('authPassword').value = '';
+                switchAuthMode('login');
+            });
+        };
+
+        // ==================== NAVIGASI TAB ====================
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // Update tombol desktop
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-surface', 'text-ink', 'font-semibold', 'shadow-xs');
+                btn.classList.add('text-muted', 'font-medium');
+            });
+            const activeDesk = document.getElementById(`nav-${tabName}`);
+            if (activeDesk) {
+                activeDesk.classList.add('bg-surface', 'text-ink', 'font-semibold', 'shadow-xs');
+                activeDesk.classList.remove('text-muted', 'font-medium');
+            }
+
+            // Update tombol mobile
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                btn.classList.remove('text-brand', 'font-semibold');
+                btn.classList.add('text-muted');
+            });
+            const activeMob = document.getElementById(`mob-nav-${tabName}`);
+            if (activeMob) {
+                activeMob.classList.add('text-brand', 'font-semibold');
+                activeMob.classList.remove('text-muted');
+            }
+
+            if (tabName === 'ngobrol') {
+                scrollChatToBottom();
+            }
+        };
+
+        // ==================== PEMUTAR MUSIK LATAR (MP3 & WAV) ====================
+        let currentAudioObjectUrl = null;
+
+        window.toggleMusicDrawer = function() {
+            const panel = document.getElementById('musicPanel');
+            panel.classList.toggle('hidden');
+        };
+
+        window.handleMusicFileSelect = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const fileNameLower = file.name.toLowerCase();
+            const isValidExt = fileNameLower.endsWith('.mp3') || fileNameLower.endsWith('.wav');
+            const isValidMime = file.type === 'audio/mpeg' || file.type === 'audio/wav' || file.type === 'audio/x-wav' || file.type === 'audio/mp3';
+
+            if (!isValidExt && !isValidMime) {
+                showModal('Format Tidak Didukung', 'Harap pilih file audio dengan format .mp3 atau .wav saja.');
+                e.target.value = '';
+                return;
+            }
+
+            // Bersihkan URL sebelumnya agar memori tetap efisien
+            if (currentAudioObjectUrl) {
+                URL.revokeObjectURL(currentAudioObjectUrl);
+            }
+
+            currentAudioObjectUrl = URL.createObjectURL(file);
+
+            const audioPlayer = document.getElementById('bgAudioPlayer');
+            const playerContainer = document.getElementById('musicPlayerContainer');
+            const stopBtn = document.getElementById('stopMusicBtn');
+            const loopBtn = document.getElementById('loopMusicBtn');
+            const activeDot = document.getElementById('musicActiveDot');
+            const fileNameLabel = document.getElementById('musicFileNameLabel');
+
+            audioPlayer.src = currentAudioObjectUrl;
+            audioPlayer.loop = true;
+            
+            fileNameLabel.textContent = file.name;
+            playerContainer.classList.remove('hidden');
+            stopBtn.classList.remove('hidden');
+            loopBtn.classList.remove('hidden');
+            activeDot.classList.remove('hidden');
+
+            audioPlayer.play().catch(() => {
+                // Jika autoplay diblokir browser, pengguna bisa menekan tombol play di audio control
+            });
+        };
+
+        window.toggleLoopMusic = function() {
+            const audioPlayer = document.getElementById('bgAudioPlayer');
+            const loopBtn = document.getElementById('loopMusicBtn');
+            audioPlayer.loop = !audioPlayer.loop;
+
+            if (audioPlayer.loop) {
+                loopBtn.className = 'px-3 py-2 rounded-xl bg-brand/10 border border-brand/30 text-brand text-xs font-semibold transition shrink-0';
+                loopBtn.title = 'Putar Berulang (Aktif)';
+            } else {
+                loopBtn.className = 'px-3 py-2 rounded-xl bg-subtle border border-borderline text-muted text-xs transition shrink-0';
+                loopBtn.title = 'Putar Berulang (Nonaktif)';
+            }
+        };
+
+        window.stopBackgroundMusic = function() {
+            const audioPlayer = document.getElementById('bgAudioPlayer');
+            const playerContainer = document.getElementById('musicPlayerContainer');
+            const stopBtn = document.getElementById('stopMusicBtn');
+            const loopBtn = document.getElementById('loopMusicBtn');
+            const activeDot = document.getElementById('musicActiveDot');
+            const fileNameLabel = document.getElementById('musicFileNameLabel');
+            const fileInput = document.getElementById('musicFileInput');
+
+            audioPlayer.pause();
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+
+            if (currentAudioObjectUrl) {
+                URL.revokeObjectURL(currentAudioObjectUrl);
+                currentAudioObjectUrl = null;
+            }
+
+            fileInput.value = '';
+            fileNameLabel.textContent = 'Pilih File Musik (.mp3 / .wav)';
+            playerContainer.classList.add('hidden');
+            stopBtn.classList.add('hidden');
+            loopBtn.classList.add('hidden');
+            activeDot.classList.add('hidden');
+        };
+
+        // ==================== SINKRONISASI DATA ====================
+        function subscribeToData() {
+            if (useCloud && firebaseUser) {
+                const storiesCol = collection(db, 'artifacts', appId, 'public', 'data', 'stories');
+                onSnapshot(storiesCol, (snapshot) => {
+                    const items = [];
+                    snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderStories(items);
+                }, (error) => console.error("Error stories:", error));
+
+                const chatsCol = collection(db, 'artifacts', appId, 'public', 'data', 'chats');
+                onSnapshot(chatsCol, (snapshot) => {
+                    const items = [];
+                    snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
+                    items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    renderChats(items);
+                }, (error) => console.error("Error chats:", error));
+            } else {
+                renderStories(localStories);
+                renderChats(localChats);
+            }
+        }
+
+        // ==================== LOGIKA FITUR CERITA ====================
+        window.postStory = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const title = document.getElementById('storyTitle').value.trim();
+            const body = document.getElementById('storyBody').value.trim();
+            const mood = document.getElementById('storyMood').value;
+
+            if (!title || !body) return;
+
+            const newStory = {
+                author: currentUser.username,
+                authorKey: currentUser.usernameKey,
+                title,
+                body,
+                mood,
+                replies: [],
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useCloud && firebaseUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'stories'), newStory);
+                } else {
+                    newStory.id = 'story_' + Date.now();
+                    localStories.unshift(newStory);
+                    localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(localStories));
+                    renderStories(localStories);
+                }
+
+                document.getElementById('storyTitle').value = '';
+                document.getElementById('storyBody').value = '';
+            } catch (err) {
+                showModal('Gagal Menerbitkan', 'Ceritamu gagal dipublikasikan. Silakan coba lagi.');
+            }
+        };
+
+        window.replyToStory = async function(e, storyId) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const input = document.getElementById(`reply-input-${storyId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const replyObj = {
+                author: currentUser.username,
+                text,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useCloud && firebaseUser) {
+                    const storyRef = doc(db, 'artifacts', appId, 'public', 'data', 'stories', storyId);
+                    const snap = await getDoc(storyRef);
+                    if (snap.exists()) {
+                        const existingReplies = snap.data().replies || [];
+                        existingReplies.push(replyObj);
+                        await updateDoc(storyRef, { replies: existingReplies });
+                    }
+                } else {
+                    const st = localStories.find(s => s.id === storyId);
+                    if (st) {
+                        st.replies.push(replyObj);
+                        localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(localStories));
+                        renderStories(localStories);
+                    }
+                }
+                input.value = '';
+            } catch (err) {
+                showModal('Gagal Mengirim', 'Tanggapan gagal dikirim.');
+            }
+        };
+
+        window.deleteStory = function(storyId) {
+            showModal('Hapus Cerita', 'Apakah kamu yakin ingin menghapus cerita ini secara permanen?', true, async () => {
+                try {
+                    if (useCloud && firebaseUser) {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'stories', storyId));
+                    } else {
+                        localStories = localStories.filter(s => s.id !== storyId);
+                        localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(localStories));
+                        renderStories(localStories);
+                    }
+                } catch (err) {
+                    showModal('Gagal Menghapus', 'Cerita gagal dihapus.');
+                }
+            });
+        };
+
+        function renderStories(stories) {
+            const feed = document.getElementById('storiesFeed');
+            document.getElementById('storyCountBadge').textContent = `${stories.length} Cerita`;
+
+            if (stories.length === 0) {
+                feed.innerHTML = `
+                    <div class="text-center py-14 bg-surface border border-borderline rounded-2xl">
+                        <i class="fa-solid fa-feather-pointed text-2xl text-stone-300 mb-3"></i>
+                        <p class="text-muted text-sm">Belum ada cerita yang dibagikan. Mulailah menulis kisah pertamamu di atas.</p>
+                    </div>`;
+                return;
+            }
+
+            feed.innerHTML = stories.map(story => {
+                const isMine = currentUser && story.authorKey === currentUser.usernameKey;
+                const timeStr = formatTime(story.createdAt);
+                const replies = story.replies || [];
+
+                const repliesHtml = replies.map(r => `
+                    <div class="bg-paper border border-borderline rounded-xl p-3 text-xs">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-semibold text-brand">@${escapeHtml(r.author)}</span>
+                            <span class="text-[11px] text-stone-400">${formatTime(r.createdAt)}</span>
+                        </div>
+                        <p class="text-ink leading-relaxed">${escapeHtml(r.text)}</p>
+                    </div>
+                `).join('');
+
+                return `
+                <article class="bg-surface border border-borderline rounded-2xl p-5 sm:p-6 shadow-2xs transition hover:border-stone-300">
+                    <div class="flex items-start justify-between gap-2 mb-3.5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-subtle border border-borderline text-brand font-bold flex items-center justify-center text-sm">
+                                ${escapeHtml(story.author.charAt(0).toUpperCase())}
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-sm text-ink">@${escapeHtml(story.author)}</span>
+                                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-subtle text-muted border border-borderline font-medium">${escapeHtml(story.mood || 'Cerita')}</span>
+                                </div>
+                                <span class="text-[11px] text-stone-400">${timeStr}</span>
+                            </div>
+                        </div>
+                        ${isMine ? `
+                            <button onclick="deleteStory('${story.id}')" class="p-2 text-stone-400 hover:text-red-600 transition rounded-lg hover:bg-red-50" title="Hapus Ceritaku">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <h4 class="font-serif text-lg sm:text-xl font-semibold text-ink mb-2 leading-snug">${escapeHtml(story.title)}</h4>
+                    <p class="text-sm text-muted whitespace-pre-line leading-relaxed mb-5">${escapeHtml(story.body)}</p>
+
+                    <!-- Bagian Tanggapan -->
+                    <div class="pt-4 border-t border-borderline">
+                        <p class="text-xs font-semibold text-muted mb-3">
+                            Tanggapan & Dukungan (${replies.length})
+                        </p>
+                        
+                        <div class="space-y-2 mb-3 max-h-48 overflow-y-auto">
+                            ${repliesHtml}
+                        </div>
+
+                        <form onsubmit="replyToStory(event, '${story.id}')" class="flex gap-2">
+                            <input type="text" id="reply-input-${story.id}" required
+                                class="flex-1 bg-paper border border-borderline rounded-xl px-3.5 py-2 text-xs text-ink placeholder-stone-400 focus:outline-none focus:border-brand focus:bg-surface transition"
+                                placeholder="Tulis tanggapan yang hangat...">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-subtle hover:bg-brand text-ink hover:text-white border border-borderline hover:border-brand text-xs font-semibold transition">
+                                Kirim
+                            </button>
+                        </form>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // ==================== LOGIKA FITUR NGOBROL ====================
+        window.handleMediaSelect = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 750 * 1024) {
+                showModal('Ukuran File Terlalu Besar', 'Maksimal ukuran gambar atau video yang dapat dilampirkan adalah 750 KB agar obrolan tetap ringan.');
+                e.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const isVideo = file.type.startsWith('video/');
+                pendingMedia = {
+                    type: isVideo ? 'video' : 'image',
+                    dataUrl: evt.target.result,
+                    name: file.name
+                };
+
+                const previewBar = document.getElementById('mediaPreviewBar');
+                const previewThumb = document.getElementById('mediaPreviewThumb');
+                document.getElementById('mediaPreviewName').textContent = file.name;
+
+                if (isVideo) {
+                    previewThumb.innerHTML = `<i class="fa-solid fa-video text-brand text-base"></i>`;
+                } else {
+                    previewThumb.innerHTML = `<img src="${evt.target.result}" class="w-full h-full object-cover">`;
+                }
+                previewBar.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearMediaAttachment = function() {
+            pendingMedia = null;
+            document.getElementById('chatMediaInput').value = '';
+            document.getElementById('mediaPreviewBar').classList.add('hidden');
+        };
+
+        window.sendChatMessage = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+
+            if (!text && !pendingMedia) return;
+
+            const chatObj = {
+                sender: currentUser.username,
+                senderKey: currentUser.usernameKey,
+                text: text,
+                mediaType: pendingMedia ? pendingMedia.type : null,
+                mediaData: pendingMedia ? pendingMedia.dataUrl : null,
+                edited: false,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useCloud && firebaseUser) {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'chats'), chatObj);
+                } else {
+                    chatObj.id = 'chat_' + Date.now();
+                    localChats.push(chatObj);
+                    localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(localChats));
+                    renderChats(localChats);
+                }
+
+                input.value = '';
+                clearMediaAttachment();
+                scrollChatToBottom();
+            } catch (err) {
+                showModal('Gagal Mengirim', 'Pesan gagal terkirim. Pastikan ukuran media tidak melebihi batas.');
+            }
+        };
+
+        window.openEditChatModal = function(chatId, currentText) {
+            editingChatId = chatId;
+            document.getElementById('editChatInput').value = currentText;
+            const modal = document.getElementById('editChatModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeEditModal = function() {
+            editingChatId = null;
+            const modal = document.getElementById('editChatModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveEditedChat = async function() {
+            if (!editingChatId) return;
+            const newText = document.getElementById('editChatInput').value.trim();
+            if (!newText) {
+                showModal('Pesan Kosong', 'Isi pesan tidak boleh kosong.');
+                return;
+            }
+
+            try {
+                if (useCloud && firebaseUser) {
+                    const chatRef = doc(db, 'artifacts', appId, 'public', 'data', 'chats', editingChatId);
+                    await updateDoc(chatRef, {
+                        text: newText,
+                        edited: true
+                    });
+                } else {
+                    const msg = localChats.find(c => c.id === editingChatId);
+                    if (msg) {
+                        msg.text = newText;
+                        msg.edited = true;
+                        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(localChats));
+                        renderChats(localChats);
+                    }
+                }
+                closeEditModal();
+            } catch (err) {
+                showModal('Gagal Mengedit', 'Perubahan pesan gagal disimpan.');
+            }
+        };
+
+        window.deleteChatMessage = function(chatId) {
+            showModal('Hapus Pesan', 'Apakah kamu ingin menghapus pesan ini?', true, async () => {
+                try {
+                    if (useCloud && firebaseUser) {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'chats', chatId));
+                    } else {
+                        localChats = localChats.filter(c => c.id !== chatId);
+                        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(localChats));
+                        renderChats(localChats);
+                    }
+                } catch (err) {
+                    showModal('Gagal Menghapus', 'Pesan gagal dihapus.');
+                }
+            });
+        };
+
+        function renderChats(chats) {
+            const container = document.getElementById('chatMessagesContainer');
+            
+            if (chats.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center text-stone-400">
+                        <i class="fa-regular fa-comments text-2xl mb-2"></i>
+                        <p class="text-xs">Belum ada percakapan. Mulailah menyapa pengguna lain di sini.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = chats.map(msg => {
+                const isMine = currentUser && msg.senderKey === currentUser.usernameKey;
+                const timeStr = formatTime(msg.createdAt);
+
+                let mediaHtml = '';
+                if (msg.mediaType === 'image' && msg.mediaData) {
+                    mediaHtml = `<img src="${msg.mediaData}" alt="Lampiran Gambar" class="rounded-xl max-h-60 w-auto object-contain mb-2 border border-black/10">`;
+                } else if (msg.mediaType === 'video' && msg.mediaData) {
+                    mediaHtml = `<video src="${msg.mediaData}" controls class="rounded-xl max-h-60 w-full mb-2 bg-black"></video>`;
+                }
+
+                const safeTextForJs = (msg.text || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+
+                return `
+                <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                    <div class="flex items-center gap-2 mb-1 px-1">
+                        <span class="text-[11px] font-semibold ${isMine ? 'text-brand' : 'text-muted'}">
+                            ${isMine ? 'Kamu' : '@' + escapeHtml(msg.sender)}
+                        </span>
+                        <span class="text-[10px] text-stone-400">${timeStr}</span>
+                    </div>
+
+                    <div class="max-w-[85%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
+                        isMine 
+                        ? 'bg-brand text-white rounded-tr-xs shadow-2xs' 
+                        : 'bg-surface text-ink border border-borderline rounded-tl-xs shadow-2xs'
+                    }">
+                        ${mediaHtml}
+                        ${msg.text ? `<p class="whitespace-pre-line break-words leading-relaxed">${escapeHtml(msg.text)}</p>` : ''}
+                        ${msg.edited ? `<span class="block text-[10px] opacity-75 italic mt-1">(diedit)</span>` : ''}
+
+                        ${isMine ? `
+                            <div class="mt-2 pt-1.5 border-t border-white/15 flex items-center justify-end gap-3 text-[11px]">
+                                ${msg.text ? `
+                                    <button onclick="openEditChatModal('${msg.id}', '${safeTextForJs}')" class="text-white/85 hover:text-white flex items-center gap-1 transition">
+                                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                                    </button>
+                                ` : ''}
+                                <button onclick="deleteChatMessage('${msg.id}')" class="text-red-200 hover:text-white flex items-center gap-1 transition">
+                                    <i class="fa-regular fa-trash-can"></i> Hapus
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            scrollChatToBottom();
+        }
+
+        function scrollChatToBottom() {
+            const container = document.getElementById('chatMessagesContainer');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // ==================== UTILITAS ====================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const d = new Date(timestamp);
+            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' • ' + 
+                   d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        }
+    </script>
+</body>
+</html>
+
+
